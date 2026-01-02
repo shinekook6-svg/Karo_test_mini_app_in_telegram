@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background: black; color: white; font-family: sans-serif;
+            margin: 0; display: flex; flex-direction: column; align-items: center;
+            height: 100vh; overflow: hidden; user-select: none;
+        }
+        .score { font-size: 50px; font-weight: bold; margin-top: 50px; }
+        
+        /* Coin Styling */
+        .coin-container { position: relative; margin-top: 50px; }
+        .coin {
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, #f9d423 0%, #ff4e50 100%);
+            border-radius: 50%; box-shadow: 0 0 50px rgba(249, 212, 35, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 100px; cursor: pointer; transition: transform 0.1s;
+        }
+        .coin:active { transform: scale(0.95); }
+
+        /* Floating Text Animation */
+        .plus-one {
+            position: absolute; color: white; font-size: 24px; font-weight: bold;
+            animation: moveUp 0.8s ease-out forwards; pointer-events: none;
+        }
+        @keyframes moveUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-150px); opacity: 0; }
+        }
+
+        /* Energy Bar */
+        .energy-container { width: 80%; margin-top: 50px; }
+        .energy-text { margin-bottom: 5px; font-size: 18px; }
+        .bar { width: 100%; height: 15px; background: #333; border-radius: 10px; overflow: hidden; }
+        .progress { width: 100%; height: 100%; background: linear-gradient(to right, #f9d423, #ff4e50); transition: 0.1s; }
+    </style>
+</head>
+<body>
+
+    <div class="score" id="score">0</div>
+
+    <div class="coin-container" id="coin-box">
+        <div class="coin" onclick="handleTap(event)">🪙</div>
+    </div>
+
+    <div class="energy-container">
+        <div class="energy-text">⚡ <span id="energy">1000</span>/1000</div>
+        <div class="bar"><div class="progress" id="progress"></div></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let energy = 1000;
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function handleTap(event) {
+            if (energy <= 0) {
+                tg.showAlert("Energy ကုန်သွားပြီ သားကြီး!");
+                return;
+            }
+
+            // Update Score & Energy
+            score += 10;
+            energy -= 2;
+            document.getElementById('score').innerText = score.toLocaleString();
+            document.getElementById('energy').innerText = energy;
+            document.getElementById('progress').style.width = (energy / 10) + "%";
+
+            // Vibration (Haptic)
+            tg.HapticFeedback.impactOccurred('medium');
+
+            // Create Floating Text (+10)
+            const plus = document.createElement('div');
+            plus.innerText = "+10";
+            plus.className = 'plus-one';
+            plus.style.left = (event.clientX - 20) + 'px';
+            plus.style.top = (event.clientY - 50) + 'px';
+            document.body.appendChild(plus);
+
+            setTimeout(() => plus.remove(), 800);
+        }
+    </script>
+</body>
+</html>
