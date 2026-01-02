@@ -1,0 +1,1 @@
+# Karo_test_mini_app_in_telegram
